@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Birthday Party Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3a0d14;--mute:#7d5760;--paper:#fff3f3;--card:#fff;--line:#f4d2d6;--field:#fff8f8;--flame:#ffd36b;--pink:#ff4d63;--btn:#d4142f;--sky:#2b7be6;--ok:#17855a;--warn:#b86e00;--bad:#c0392b;--hero:#8f0f24;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ink:#ffeef0;--mute:#dba9b1;--paper:#1c0a0f;--card:#2a1118;--line:#4d2330;--field:#220e14;--sky:#5cb8ff;--ok:#4fd697;--warn:#ffb54d;--bad:#ff7a6b;--hero:#5c0a18;--btn:#e0243d}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque",Georgia,sans-serif;margin:0}
+[hidden]{display:none!important}
+.inner{max-width:1040px;margin:0 auto;padding:0 18px}
+
+/* header */
+.hero{position:relative;--mute:#ffd0d6;color:#fff;padding:16px 0 74px;background-color:var(--hero);background-image:
+radial-gradient(circle at 6% 30%,#ff8fa0 0 5px,transparent 6px),radial-gradient(circle at 17% 78%,#ffe08a 0 4px,transparent 5px),
+radial-gradient(circle at 33% 18%,#ffc83d 0 4px,transparent 5px),radial-gradient(circle at 60% 26%,#ffffff 0 5px,transparent 6px),
+radial-gradient(circle at 76% 12%,#ff8fa0 0 4px,transparent 5px),radial-gradient(circle at 88% 40%,#ffc83d 0 6px,transparent 7px),
+radial-gradient(circle at 94% 80%,#ffe08a 0 5px,transparent 6px),radial-gradient(circle at 47% 90%,#ffffff 0 4px,transparent 5px),linear-gradient(135deg,#6a0818,#b3122c 55%,#d9182f)}
+.hero .inner{position:relative;z-index:3}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-height:38px}
+.brand{font-weight:800;font-size:22px}.brand b{color:var(--flame)}
+.title{font-weight:800;font-size:clamp(32px,7vw,58px);line-height:1.05;letter-spacing:-.02em;color:var(--flame);text-align:center;margin:30px 0 0}
+.sub{text-align:center;margin:8px 0 0;color:var(--mute)}
+.userbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.13);border-radius:999px;padding:6px 14px;font-size:15px}
+
+/* layout */
+main{position:relative;z-index:2;margin-top:-46px;padding-bottom:50px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 10px 28px rgba(143,15,36,.16)}
+.narrow{max-width:440px;margin:0 auto}
+h2{font-size:24px;margin-bottom:4px}
+.hint{color:var(--mute);margin:0 0 6px;font-size:15px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:64px}
+:is(input,textarea,button):focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:600 15px Figtree,sans-serif;cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:9px 16px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.go{background:var(--btn);border-color:var(--btn);color:#fff;width:100%;margin-top:18px;padding:13px;font-size:17px}
+button.sm{padding:5px 11px;font-size:13px}
+.out{color:#fff;border-color:rgba(255,255,255,.55)}
+.out:hover{background:rgba(255,255,255,.16)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:8px 0 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chips button{padding:5px 13px;font-size:14px;border-radius:999px}
+button[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:var(--btn)}
+.portal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.portal button{padding:20px 12px;font-size:18px;line-height:1.3}
+.portal small{display:block;font-weight:400;font-size:13px;opacity:.8;margin-top:2px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+@media (max-width:820px){.grid,.row{grid-template-columns:1fr}.portal{grid-template-columns:1fr}}
+.stack>*+*{margin-top:16px}
+.empty{color:var(--mute);padding:26px 10px;text-align:center;border:1.5px dashed var(--line);border-radius:12px}
+
+/* party cards */
+.party{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 18px rgba(143,15,36,.10);transition:transform .2s,box-shadow .2s}
+.party:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(143,15,36,.18)}
+.party .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.party h3{font-size:22px}
+.age{color:var(--pink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.meta span{background:var(--field);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px}
+.msg{margin:10px 0 0;font-style:italic;color:var(--mute)}
+.by{margin:8px 0 0;font-size:14px;color:var(--mute)}.by b{color:var(--ink)}
+.counts{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 6px;font-size:14px;font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;border:1.5px solid currentColor}
+.Confirmed{color:var(--ok)}.Pending{color:var(--warn)}.Declined{color:var(--bad)}
+.inv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:9px 12px;margin-top:8px;background:var(--field);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px}
+.inv.s-Confirmed{border-left-color:var(--ok)}.inv.s-Pending{border-left-color:var(--warn)}.inv.s-Declined{border-left-color:var(--bad)}
+.inv small{color:var(--mute);grid-column:1}
+.inv .tag{margin-left:8px}
+.add{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:14px;align-items:end}
+.add label{margin:0 0 4px}
+@media (max-width:620px){.add{grid-template-columns:1fr}}
+.reply{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.reply button{flex:1 1 140px;padding:11px}
+.reply .yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.reply .no[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.reply .yes[aria-pressed="false"]{background:transparent;color:var(--ok);border-color:var(--ok)}
+.reply .no[aria-pressed="false"]{color:var(--bad);border-color:var(--bad)}
+
+/* balloons floating up behind the cards */
+.balloons{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.balloon{position:absolute;bottom:-170px;width:var(--w);height:calc(var(--w)*1.25);border-radius:50% 50% 50% 50%/58% 58% 42% 42%;
+background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.6) 0 11%,transparent 12%),var(--c);box-shadow:inset -7px -9px 16px rgba(0,0,0,.2);opacity:.9;
+animation:rise var(--d) linear var(--delay) infinite;will-change:transform}
+.balloon::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:10px;margin-left:-6px;background:var(--c);clip-path:polygon(50% 0,0 100%,100% 100%)}
+.balloon::before{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:80px;margin-top:2px;background:linear-gradient(rgba(255,255,255,.7),rgba(143,15,36,.25),transparent)}
+@keyframes rise{
+ 0%{transform:translate3d(0,0,0) rotate(-5deg)}
+ 25%{transform:translate3d(26px,-28vh,0) rotate(5deg)}
+ 50%{transform:translate3d(-22px,-60vh,0) rotate(-5deg)}
+ 75%{transform:translate3d(24px,-92vh,0) rotate(5deg)}
+ 100%{transform:translate3d(0,calc(-100vh - 340px),0) rotate(-5deg)}}
+
+/* page-change and card animations */
+@keyframes pageIn{from{opacity:0;transform:translateY(34px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes titlePop{0%{opacity:0;transform:translateY(-14px) scale(.9)}60%{opacity:1;transform:translateY(3px) scale(1.03)}100%{transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes tagPop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.enter{animation:pageIn .55s cubic-bezier(.2,.85,.25,1) both}
+.pop{animation:titlePop .6s cubic-bezier(.2,.85,.25,1) both}
+.fade{animation:fadeUp .5s ease .15s both}
+.in{animation:cardIn .5s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(var(--i,0)*90ms)}
+.in .tag{animation:tagPop .45s ease .25s both}
+button{transition:transform .15s,box-shadow .15s,background .15s}
+button:hover:not(:disabled){transform:translateY(-2px)}
+button:active:not(:disabled){transform:translateY(0) scale(.97)}
+button.go:hover:not(:disabled){box-shadow:0 8px 20px rgba(212,20,47,.4)}
+.portal button:hover{transform:translateY(-4px) scale(1.03);border-color:var(--btn);box-shadow:0 10px 22px rgba(212,20,47,.22)}
+input:focus,textarea:focus{border-color:var(--btn);box-shadow:0 0 0 3px rgba(212,20,47,.15);outline:none}
+@media (prefers-reduced-motion:reduce){.balloons{display:none}.enter,.pop,.fade,.in,.in .tag{animation:none}*{transition:none!important}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;z-index:5}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* Dashboard + functional birthday calendar */
+.dashboard{margin-bottom:20px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{padding:14px;border-radius:14px;background:var(--field);border:1px solid var(--line)}
+.stat strong{display:block;font:800 27px "Bricolage Grotesque";color:var(--btn)}
+.stat span{font-size:13px;color:var(--mute)}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+.calendar{border:1px solid var(--line);border-radius:15px;padding:14px;background:var(--field)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.cal-head strong{font:800 18px "Bricolage Grotesque"}
+.cal-nav{display:flex;gap:5px}.cal-nav button{padding:5px 10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-dayname{font-size:12px;color:var(--mute);font-weight:700;padding:5px 0}
+.cal-day{position:relative;min-height:39px;padding:7px 2px;border-radius:9px;border:1px solid transparent;font-size:14px}
+.cal-day.muted{opacity:.35}.cal-day.today{border-color:var(--sky)}
+.cal-day.marked{background:#ffe2e6;color:#8f0f24;font-weight:800;border-color:#ff9eaa}
+.cal-day.selected{background:var(--btn);color:white;border-color:var(--btn)}
+.cal-day .dot{display:block;width:5px;height:5px;border-radius:50%;background:var(--btn);margin:2px auto 0}
+.cal-day.selected .dot{background:white}
+.cal-day:not(:disabled){cursor:pointer}
+.cal-day:disabled{cursor:default}
+.cal-details{margin-top:12px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);min-height:75px}
+.cal-event{padding:8px 0;border-bottom:1px solid var(--line)}.cal-event:last-child{border:0}
+.upcoming-item{padding:9px 0;border-bottom:1px solid var(--line)}.upcoming-item:last-child{border:0}
+.upcoming-item b{display:block}.upcoming-item small{color:var(--mute)}
+.create-modal{position:fixed;inset:0;z-index:20;background:#23050dbb;display:grid;place-items:center;padding:20px;animation:fadeUp .2s ease}
+.create-modal[hidden]{display:none}
+.modal-card{width:min(420px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:28px;text-align:center;box-shadow:0 24px 70px #0005;animation:partyPop .55s cubic-bezier(.2,.9,.2,1) both}
+.modal-card .emoji{font-size:48px;display:block;animation:partyBounce .9s ease infinite alternate}
+.modal-card h2{margin:8px 0}.modal-card p{color:var(--mute)}
+@keyframes partyPop{0%{opacity:0;transform:translateY(25px) scale(.65)}70%{transform:translateY(-5px) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes partyBounce{to{transform:translateY(-8px) rotate(8deg)}}
+@media(max-width:820px){.dash-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.modal-card,.modal-card .emoji{animation:none}}
+.upcoming-item.active{background:#e11d4822;border-radius:10px;padding-left:10px;padding-right:10px}
+.upcoming-item:hover,.cal-event.clickable:hover{opacity:.85}
+.cal-event.clickable{cursor:pointer}
+.filter-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.filter-bar[hidden]{display:none}
+.modal-actions{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.modal-actions button{min-width:110px}
+.modal-actions .cancel{color:var(--ink);border-color:var(--line)}
+
+/* invite link */
+.invite-share{margin-top:14px;padding:12px;border:1.5px dashed var(--line);border-radius:12px;background:var(--field)}
+.share-row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.share-row input{flex:1 1 220px;min-width:0;font-size:14px;padding:7px 10px}
+.joinbanner{display:grid;gap:2px;margin:12px 0 2px;padding:14px;border-radius:14px;background:var(--field);border:1px solid var(--line);border-left:5px solid var(--btn)}
+.joinbanner small{color:var(--mute)}
+
+/* messages */
+.inv-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--btn);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+.reply .chat{flex:1 1 140px;padding:11px}
+.chat-card{text-align:left;width:min(480px,100%);padding:22px}
+.chat-card h2{font-size:21px}
+.chat-log{height:min(320px,48vh);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;margin:10px 0;background:var(--field);border:1px solid var(--line);border-radius:12px}
+.bubble{max-width:82%;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.bubble.mine{align-self:flex-end;background:var(--btn);border-color:var(--btn);color:#fff}
+.bubble small{display:block;font-size:11px;opacity:.75;margin-top:2px}
+.chat-log .hint{margin:auto;text-align:center}
+.chat-form{display:flex;gap:8px}
+.chat-form input{flex:1;min-width:0}
+.chat-form button{width:auto;margin:0;padding:9px 18px;font-size:15px}
+.chat-card .err{margin:6px 0 0}
+.chat-card .modal-actions{margin-top:8px}
+
+
+/* edit party, past parties, table numbers, reminders */
+.edit-card{text-align:left;width:min(480px,100%);max-height:92vh;overflow-y:auto;padding:24px}
+.edit-card h2{font-size:22px}
+.check{display:flex;align-items:flex-start;gap:8px;font-weight:400;margin:14px 0 0}
+.check input{width:auto;margin-top:4px}
+.head-actions{display:flex;gap:6px;flex-shrink:0}
+.remind-row{margin:4px 0 0}
+.party.past{border-style:dashed;box-shadow:none}
+.past-note{margin:10px 0 0;color:var(--mute);font-size:14px}
+.section-title{font:800 18px "Bricolage Grotesque",Georgia,sans-serif;margin:4px 2px 0;cursor:pointer}
+details.past-wrap>summary{list-style:revert}
+.past-wrap .stack{margin-top:14px}
+.tag.tbl{color:var(--sky);margin-left:8px}
+.table-form{grid-column:1/-1;display:flex;gap:6px;align-items:center;margin-top:6px}
+.table-form input{width:120px;padding:5px 9px;font-size:14px}
+.reminders{margin:6px 0 16px;padding:14px;border-radius:14px;background:var(--field);border:1px solid var(--line);border-left:5px solid var(--flame)}
+.reminders h3{font-size:18px;margin-bottom:4px}
+.panel.reminders{margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="balloons" id="balloons" aria-hidden="true"></div>
+<header class="hero">
+  <div class="inner">
+    <div class="top"><span class="brand">Party<b>Book</b></span><div class="userbar" id="userbar"></div></div>
+    <h1 class="title pop">Birthday Party Booking</h1>
+    <p class="sub" id="sub"></p>
+  </div>
+</header>
+
+<main class="inner">
+  <!-- 1. log in / create account (one account for everyone) -->
+  <section class="panel narrow" id="authView" aria-labelledby="ah" hidden>
+    <h2 id="ah">Welcome</h2>
+    <p class="hint" id="ahint"></p>
+    <div class="joinbanner" id="joinBanner" hidden></div>
+    <div class="chips" role="group" aria-label="Log in or create account">
+      <button id="tabLogin" aria-pressed="true">Log in</button>
+      <button id="tabReg" aria-pressed="false">Create account</button>
+    </div>
+    <div id="nameRow" hidden><label for="aname">Your name</label><input id="aname" autocomplete="name"></div>
+    <label for="aemail">Email</label><input id="aemail" type="email" autocomplete="email">
+    <label for="apass">Password</label><input id="apass" type="password" autocomplete="current-password">
+    <p class="err" id="aerr" role="alert"></p>
+    <button class="go" id="authgo">Log in</button>
+  </section>
+
+  <!-- 2. choose host or guest -->
+  <section class="panel narrow" id="roleView" aria-labelledby="rh" hidden>
+    <h2 id="rh">Continue as</h2>
+    <p class="hint">Hosts create parties and invite people. Guests confirm or decline invitations. You can switch any time.</p>
+    <div class="portal" role="group" aria-label="Choose your role">
+      <button id="rGuest">🎈 Guest<small>See my invitations</small></button>
+      <button id="rHost">🎂 Host<small>Create parties and invite people</small></button>
+    </div>
+  </section>
+
+  <!-- 3a. guest: confirm or can't go -->
+  <section id="guestView" hidden>
+    <div class="panel" style="margin-bottom:20px">
+      <h2>My invitations</h2>
+      <p class="hint" id="gHint"></p>
+    </div>
+    <div class="panel reminders"><h3>🔔 Reminders</h3><div id="guestRemindList"></div></div>
+    <div class="stack" id="invList"></div>
+  </section>
+
+  <!-- 3b. host: many parties, invite people -->
+  <section id="hostView" hidden>
+    <section class="panel dashboard">
+      <h2>Host dashboard</h2>
+      <p class="hint">Your birthday celebrations at a glance</p>
+      <div class="stat-grid">
+        <div class="stat"><strong id="statParties">0</strong><span>Total parties</span></div>
+        <div class="stat"><strong id="statUpcoming">0</strong><span>Upcoming birthdays</span></div>
+        <div class="stat"><strong id="statGuests">0</strong><span>Invitations sent</span></div>
+        <div class="stat"><strong id="statConfirmed">0</strong><span>Guests confirmed</span></div>
+      </div>
+      <div class="reminders"><h3>🔔 Reminders</h3><p class="hint">Parties in the next 7 days</p><div id="hostRemindList"></div></div>
+      <div class="dash-grid">
+        <div>
+          <div class="cal-head"><strong>Birthday calendar</strong><div class="cal-nav"><button id="calPrev" aria-label="Previous month">‹</button><button id="calToday">Today</button><button id="calNext" aria-label="Next month">›</button></div></div>
+          <div class="calendar">
+            <div class="cal-head"><strong id="calMonth"></strong><span class="hint">● Birthday</span></div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+          <div class="cal-details" id="calDetails" aria-live="polite">Choose a date to see birthday details.</div>
+        </div>
+        <div>
+          <h3>Upcoming celebrations</h3>
+          <p class="hint">Your next birthday parties</p>
+          <div id="upcomingList"></div>
+        </div>
+      </div>
+    </section>
+    <div class="grid">
+      <div class="panel">
+        <h2>New birthday party</h2>
+        <p class="hint">Create as many parties as you like, then invite people to each one.</p>
+        <label for="pName">Who is the party for?</label><input id="pName" autocomplete="off" placeholder="e.g. Alex">
+        <div class="row">
+          <div><label for="pAge">Turning (optional)</label><input id="pAge" type="number" min="1" max="120"></div>
+          <div><label for="pDate">Date</label><input id="pDate" type="date"></div>
+        </div>
+        <div class="row">
+          <div><label for="pTime">Start time</label><input id="pTime" type="time"></div>
+          <div><label for="pVenue">Venue</label><input id="pVenue" autocomplete="off" placeholder="e.g. Garden Hall"></div>
+        </div>
+        <label for="pMsg">Message to guests (optional)</label><textarea id="pMsg"></textarea>
+        <p class="err" id="perr" role="alert"></p>
+        <button class="go" id="pAdd">Create party</button>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:16px"><h2>My parties</h2><p class="hint" id="hHint"></p><div class="filter-bar" id="filterBar" hidden><span class="hint" id="filterText"></span><button class="sm out" id="showAll" type="button">Show all parties</button></div></div>
+        <div class="stack" id="partyList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="create-modal" id="createModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card"><span class="emoji">🎉🎂</span><h2 id="modalTitle">Party created!</h2><p id="modalMessage">Your birthday celebration is on the calendar. Time to invite your guests!</p><button class="go" id="modalClose">Let’s celebrate</button></div>
+</div>
+
+<div class="create-modal" id="editModal" hidden role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal-card edit-card">
+    <h2 id="editTitle">Edit party</h2>
+    <p class="hint">Dates in the past can’t be picked.</p>
+    <label for="eName">Who is the party for?</label><input id="eName" autocomplete="off">
+    <div class="row">
+      <div><label for="eAge">Turning (optional)</label><input id="eAge" type="number" min="1" max="120"></div>
+      <div><label for="eDate">Date</label><input id="eDate" type="date"></div>
+    </div>
+    <div class="row">
+      <div><label for="eTime">Start time</label><input id="eTime" type="time"></div>
+      <div><label for="eVenue">Venue</label><input id="eVenue" autocomplete="off"></div>
+    </div>
+    <label for="eMsg">Message to guests (optional)</label><textarea id="eMsg"></textarea>
+    <label class="check"><input type="checkbox" id="eNotify" checked> Message my guests if the date, time or venue changes</label>
+    <p class="err" id="eerr" role="alert"></p>
+    <div class="modal-actions"><button class="cancel" id="editCancel" type="button">Cancel</button><button class="go" id="editSave" type="button">Save changes</button></div>
+  </div>
+</div>
+
+<div class="create-modal" id="logoutModal" hidden role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+  <div class="modal-card"><span class="emoji">👋</span><h2 id="logoutTitle">Log out?</h2><p>Are you sure you want to log out of PartyBook?</p><div class="modal-actions"><button class="cancel" id="logoutCancel" type="button">Cancel</button><button class="go" id="logoutConfirm" type="button">Yes, log out</button></div></div>
+</div>
+
+<div class="create-modal" id="chatModal" hidden role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+  <div class="modal-card chat-card">
+    <h2 id="chatTitle">Messages</h2><p class="hint" id="chatSub"></p>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatText" maxlength="1000" autocomplete="off" placeholder="Write a message…" aria-label="Message">
+      <button class="go" type="submit">Send</button>
+    </form>
+    <p class="err" id="chatErr" role="alert"></p>
+    <div class="modal-actions"><button class="cancel" id="chatClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var me=null,role=null,mode="login",parties=[],invitations=[],lastPage=null,seen={},editing=null,pastOpen=false;
+  // Opened from an invite link? The address looks like /join/<code>.
+  var joinCode=(location.pathname.match(/^\/join\/([\w-]+)/)||[])[1]||null,joinParty=null;
+  var calCursor=new Date();calCursor.setDate(1);var calSelected=isoToday(),partyFilter=null;
+  function isoToday(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function localDate(iso){var a=iso.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])}
+  function $(id){return document.getElementById(id)}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("show")},2800)}
+  function api(method,url,body){
+    return fetch(url,{method:method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok){var e=new Error(d.error||"Something went wrong");e.status=r.status;throw e}return d})});
+  }
+  function msg(e){return e.message==="Failed to fetch"?"Can’t reach the server. Is it running?":e.message}
+  function fail(e){if(e.status===401){me=null;role=null}toast(msg(e));render()}
+  function fmtDate(d,t){
+    var dt=new Date(d+"T"+(t||"00:00"));if(isNaN(dt))return d;
+    var s=dt.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+    if(t)s+=", "+dt.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+    return s;
+  }
+
+  /* ---------- shell: which page to show ---------- */
+  function render(){
+    var page=!me?"auth":!role?"role":role;
+    renderJoinBanner();
+    $("authView").hidden=page!=="auth";$("roleView").hidden=page!=="role";
+    $("guestView").hidden=page!=="guest";$("hostView").hidden=page!=="host";
+    $("sub").textContent=page==="guest"?"Guest · confirm or decline your invitations":page==="host"?"Host · create parties and invite people":page==="role"?"Choose how you want to use the app":"Invite friends, book seats, celebrate";
+    var u=$("userbar");u.innerHTML="";
+    if(me){
+      u.appendChild(el("span","chip","Hi, "+me.name+(role?" · "+(role==="host"?"Host":"Guest"):"")));
+      if(role){var s=el("button","sm out","Switch role");s.onclick=function(){role=null;render()};u.appendChild(s)}
+      var o=el("button","sm out","Log out");o.onclick=function(){$("logoutModal").hidden=false};u.appendChild(o);
+    }
+    if(page!==lastPage){lastPage=page;seen={};replay($(page+"View"),"enter");replay($("sub"),"fade");replay(document.querySelector(".title"),"pop")}
+    if(page==="guest")renderGuest();
+    if(page==="host")renderHost();
+  }
+  function replay(e,cls){e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls)}
+  function fresh(node,key,i){if(seen[key])return;seen[key]=1;node.classList.add("in");node.style.setProperty("--i",i)}
+  function logout(){editing=null;$("editModal").hidden=true;partyFilter=null;chat=null;clearInterval(chatTimer);$("chatModal").hidden=true;api("POST","/api/logout").then(function(){me=null;role=null;parties=[];invitations=[];render();toast("Logged out")}).catch(fail)}
+
+  /* ---------- invite link: join a party ---------- */
+  function leaveJoin(){joinCode=null;joinParty=null;if(location.pathname!=="/")history.replaceState(null,"","/")}
+  function loadJoinPreview(){
+    return api("GET","/api/join/"+joinCode).then(function(p){joinParty=p;renderJoinBanner()})
+      .catch(function(e){leaveJoin();toast(msg(e));render()});
+  }
+  function renderJoinBanner(){
+    var b=$("joinBanner");b.innerHTML="";
+    if(!joinParty||me){b.hidden=true;return}
+    b.hidden=false;
+    b.appendChild(el("b",null,"🎉 "+joinParty.hostName+" invited you to "+joinParty.celebrant+"’s birthday party"));
+    b.appendChild(el("small",null,fmtDate(joinParty.date,joinParty.time)+(joinParty.venue?" · "+joinParty.venue:"")));
+    b.appendChild(el("small",null,joinParty.isPast?"⚠ This party has already happened, so new guests can’t join.":"Log in or create an account to confirm or decline."));
+  }
+  function claimInvite(){
+    var code=joinCode;
+    return api("POST","/api/join/"+code).then(function(){
+      leaveJoin();role="guest";invitations=[];render();toast("You’re on the guest list. Confirm or decline below.");return loadInvitations();
+    }).catch(function(e){
+      leaveJoin();
+      if(e.status===401)return fail(e);
+      render();toast(msg(e));
+    });
+  }
+
+  /* ---------- 1. account ---------- */
+  function setMode(m){
+    mode=m;var reg=m==="register";
+    $("nameRow").hidden=!reg;$("authgo").textContent=reg?"Create account":"Log in";
+    $("tabLogin").setAttribute("aria-pressed",String(!reg));$("tabReg").setAttribute("aria-pressed",String(reg));
+    $("ahint").textContent=reg?"One account for everything. You’ll pick host or guest next.":"Log in to continue. You’ll pick host or guest next.";
+    $("apass").autocomplete=reg?"new-password":"current-password";$("aerr").textContent="";
+  }
+  $("tabLogin").onclick=function(){setMode("login")};
+  $("tabReg").onclick=function(){setMode("register")};
+  $("authgo").onclick=function(){
+    var b={email:$("aemail").value,password:$("apass").value};if(mode==="register")b.name=$("aname").value;
+    $("aerr").textContent="";
+    api("POST",mode==="login"?"/api/login":"/api/register",b)
+      .then(function(u){me=u;role=null;$("apass").value="";if(joinCode){claimInvite()}else{render();toast("Welcome, "+u.name)}})
+      .catch(function(e){$("aerr").textContent=msg(e)});
+  };
+  $("apass").onkeydown=function(e){if(e.key==="Enter")$("authgo").click()};
+
+  /* ---------- 2. role ---------- */
+  $("rGuest").onclick=function(){role="guest";invitations=[];render();loadInvitations()};
+  $("rHost").onclick=function(){role="host";parties=[];render();loadParties()};
+
+  /* ---------- messages (host <-> guest) ---------- */
+  var chat=null,chatTimer=null,chatLast="";
+  function badge(n){return n>0?el("span","badge",String(n)):null}
+  function openChat(inv,title,sub){
+    chat={id:inv._id,inv:inv};chatLast="";
+    $("chatTitle").textContent=title;$("chatSub").textContent=sub;$("chatErr").textContent="";$("chatText").value="";
+    $("chatLog").innerHTML="";$("chatModal").hidden=false;
+    loadChat(true);clearInterval(chatTimer);chatTimer=setInterval(function(){loadChat(false)},5000);
+    setTimeout(function(){$("chatText").focus()},50);
+  }
+  function closeChat(){
+    var had=chat;chat=null;clearInterval(chatTimer);$("chatModal").hidden=true;
+    if(had&&had.inv){had.inv.unread=0}
+    if(me&&role==="host")loadParties();else if(me&&role==="guest")loadInvitations();
+  }
+  function loadChat(first){
+    var cur=chat;if(!cur)return;
+    api("GET","/api/invites/"+cur.id+"/messages").then(function(list){
+      if(chat!==cur)return;
+      var sig=list.length+":"+(list.length?list[list.length-1]._id:"");
+      if(sig===chatLast)return;chatLast=sig;drawChat(list);
+    }).catch(function(e){if(chat!==cur)return;if(e.status===401){closeChat();fail(e)}else if(first)$("chatErr").textContent=msg(e)});
+  }
+  function drawChat(list){
+    var log=$("chatLog"),atEnd=log.scrollHeight-log.scrollTop-log.clientHeight<40||!log.children.length;
+    log.innerHTML="";
+    if(!list.length)log.appendChild(el("p","hint","No messages yet. Say hello!"));
+    list.forEach(function(m){
+      var b=el("div","bubble"+(m.mine?" mine":""));b.appendChild(document.createTextNode(m.text));
+      var t=new Date(m.createdAt);b.appendChild(el("small",null,(m.mine?"You":m.fromName)+" · "+t.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})));
+      log.appendChild(b);
+    });
+    if(atEnd)log.scrollTop=log.scrollHeight;
+  }
+  $("chatForm").onsubmit=function(ev){
+    ev.preventDefault();var cur=chat,text=$("chatText").value.trim();if(!cur||!text)return;
+    $("chatErr").textContent="";
+    api("POST","/api/invites/"+cur.id+"/messages",{text:text}).then(function(){
+      if(chat!==cur)return;$("chatText").value="";chatLast="";loadChat(false);
+    }).catch(function(e){if(e.status===401){closeChat();fail(e)}else $("chatErr").textContent=msg(e)});
+  };
+  $("chatClose").onclick=closeChat;
+  $("chatModal").onclick=function(e){if(e.target===$("chatModal"))closeChat()};
+
+  /* ---------- 3a. guest ---------- */
+  function loadInvitations(){return api("GET","/api/invitations").then(function(l){invitations=l;renderGuest()}).catch(fail)}
+  function respond(inv,answer){
+    api("POST","/api/invitations/"+inv._id+"/respond",{response:answer})
+      .then(function(r){inv.status=r.status;renderGuest();toast(r.status==="Confirmed"?"Confirmed. See you at the party!":"Got it, you can’t make it.")}).catch(fail);
+  }
+  function daysUntil(iso){return Math.round((localDate(iso)-localDate(isoToday()))/864e5)}
+  function whenText(d){return d<=0?"is today":d===1?"is tomorrow":"is in "+d+" days"}
+  function byDate(a,b){return (a.date+(a.time||"")).localeCompare(b.date+(b.time||""))}
+  function renderGuestReminders(up){
+    var list=$("guestRemindList");list.innerHTML="";var n=0;
+    up.slice().sort(function(a,b){return byDate(a.party,b.party)}).forEach(function(inv){
+      var p=inv.party,d=daysUntil(p.date),x=null;
+      if(inv.status==="Pending"){
+        x=el("div","upcoming-item");x.appendChild(el("b",null,"⏳ Answer needed: "+p.celebrant+"’s party"));
+        x.appendChild(el("small",null,"It "+whenText(d)+" ("+fmtDate(p.date,p.time)+")"));
+      }else if(inv.status==="Confirmed"&&d<=7){
+        x=el("div","upcoming-item");x.appendChild(el("b",null,"🎈 "+p.celebrant+"’s party "+whenText(d)));
+        var bits=[];if(p.time)bits.push(fmtDate(p.date,p.time));if(p.venue)bits.push(p.venue);bits.push(inv.table?"Table "+inv.table:"Table not assigned yet");
+        x.appendChild(el("small",null,bits.join(" · ")));
+      }
+      if(x){n++;list.appendChild(x)}
+    });
+    if(!n)list.appendChild(el("p","hint","No reminders right now. You’re all set."));
+  }
+  function guestCard(inv,idx){
+    var p=inv.party,past=!!p.isPast,c=el("article","party"+(past?" past":""));fresh(c,"g"+inv._id,idx);var h=el("div","head"),t=el("h3",null,p.celebrant+"’s birthday party");
+    if(p.age){t.appendChild(document.createTextNode(" · "));t.appendChild(el("span","age","turning "+p.age))}
+    h.appendChild(t);h.appendChild(el("span","tag "+inv.status,inv.status));c.appendChild(h);
+    var by=el("p","by","Invited by ");by.appendChild(el("b",null,inv.invitedBy));c.appendChild(by);
+    var m=el("div","meta");m.appendChild(el("span",null,"📅 "+fmtDate(p.date,p.time)));if(p.venue)m.appendChild(el("span",null,"📍 "+p.venue));
+    if(!past){var d=daysUntil(p.date);if(d<=7)m.appendChild(el("span",null,"🔔 "+(d<=0?"Today":d===1?"Tomorrow":"In "+d+" days")))}
+    if(inv.table)m.appendChild(el("span",null,"🪑 Table "+inv.table));
+    c.appendChild(m);
+    if(p.message)c.appendChild(el("p","msg","“"+p.message+"”"));
+    if(!past&&inv.status==="Confirmed"&&!inv.table)c.appendChild(el("p","hint","🪑 Your table number will show here once the host assigns it."));
+    if(past)c.appendChild(el("p","past-note","This party has ended, so your answer can’t be changed."));
+    var r=el("div","reply");
+    if(!past){
+      var yes=el("button","yes","✓ Confirm"),no=el("button","no","✗ Can’t go");
+      yes.setAttribute("aria-pressed",String(inv.status==="Confirmed"));no.setAttribute("aria-pressed",String(inv.status==="Declined"));
+      yes.onclick=function(){respond(inv,"Confirmed")};no.onclick=function(){respond(inv,"Declined")};
+      r.appendChild(yes);r.appendChild(no);
+    }
+    var mb=el("button","chat","💬 Message host");mb.type="button";mb.appendChild(badge(inv.unread)||document.createTextNode(""));
+    mb.onclick=function(){openChat(inv,"Message "+inv.invitedBy,p.celebrant+"’s birthday party")};
+    r.appendChild(mb);c.appendChild(r);
+    return c;
+  }
+  function renderGuest(){
+    var box=$("invList");box.innerHTML="";
+    var up=invitations.filter(function(i){return !i.party.isPast}).sort(function(a,b){return byDate(a.party,b.party)});
+    var old=invitations.filter(function(i){return i.party.isPast}).sort(function(a,b){return byDate(b.party,a.party)});
+    var pending=up.filter(function(i){return i.status==="Pending"}).length;
+    $("gHint").textContent=invitations.length?(pending?pending+" waiting for your answer.":"You’ve answered every upcoming invitation. You can change an answer any time before the party."):"Invitations sent to "+me.email+" will appear here.";
+    renderGuestReminders(up);
+    if(!invitations.length){box.appendChild(el("p","empty","No invitations yet. Ask the host to invite the email you signed up with ("+me.email+")."));return}
+    if(!up.length)box.appendChild(el("p","empty","No upcoming invitations."));
+    up.forEach(function(inv,idx){box.appendChild(guestCard(inv,idx))});
+    if(old.length){
+      box.appendChild(el("h3","section-title","Past invitations ("+old.length+")"));
+      old.forEach(function(inv,idx){box.appendChild(guestCard(inv,idx))});
+    }
+  }
+
+  /* ---------- 3b. host ---------- */
+  function loadParties(){return api("GET","/api/parties").then(function(l){parties=l;renderHost()}).catch(fail)}
+  $("pAdd").onclick=function(){
+    $("perr").textContent="";
+    api("POST","/api/parties",{celebrant:$("pName").value,age:$("pAge").value,date:$("pDate").value,time:$("pTime").value,venue:$("pVenue").value,message:$("pMsg").value})
+      .then(function(p){parties.push(p);parties.sort(function(a,b){return (a.date+(a.time||"")).localeCompare(b.date+(b.time||""))});["pName","pAge","pDate","pTime","pVenue","pMsg"].forEach(function(i){$(i).value=""});renderHost();$("modalMessage").textContent=p.celebrant+"’s birthday is now marked on your calendar. Add guests and send their invitations!";$("createModal").hidden=false;})
+      .catch(function(e){if(e.status===401)fail(e);else $("perr").textContent=msg(e)});
+  };
+  function count(p,s){return p.invites.filter(function(i){return i.status===s}).length}
+  function sortParties(){parties.sort(byDate)}
+  function openEdit(p){
+    editing=p;$("eName").value=p.celebrant;$("eAge").value=p.age||"";$("eDate").value=p.date;$("eTime").value=p.time||"";
+    $("eVenue").value=p.venue||"";$("eMsg").value=p.message||"";$("eNotify").checked=true;$("eerr").textContent="";
+    $("editModal").hidden=false;setTimeout(function(){$("eName").focus()},50);
+  }
+  function closeEdit(){editing=null;$("editModal").hidden=true}
+  $("editCancel").onclick=closeEdit;
+  $("editModal").onclick=function(e){if(e.target===$("editModal"))closeEdit()};
+  $("editSave").onclick=function(){
+    var p=editing;if(!p)return;$("eerr").textContent="";$("editSave").disabled=true;
+    api("PUT","/api/parties/"+p._id,{celebrant:$("eName").value,age:$("eAge").value,date:$("eDate").value,time:$("eTime").value,venue:$("eVenue").value,message:$("eMsg").value,notify:$("eNotify").checked})
+      .then(function(r){
+        $("editSave").disabled=false;var n=r.notified;delete r.notified;
+        p.age=undefined;Object.assign(p,r);sortParties();closeEdit();renderHost();
+        toast("Party updated"+(n?" · "+n+" guest"+(n>1?"s":"")+" notified":""));
+      })
+      .catch(function(e){$("editSave").disabled=false;if(e.status===401){closeEdit();fail(e)}else $("eerr").textContent=msg(e)});
+  };
+  function renderHostReminders(future){
+    var box=$("hostRemindList");box.innerHTML="";
+    var soon=future.filter(function(p){return daysUntil(p.date)<=7}).sort(byDate);
+    if(!soon.length){box.appendChild(el("p","hint","No parties in the next 7 days."));return}
+    soon.forEach(function(p){
+      var d=daysUntil(p.date),pend=count(p,"Pending");
+      var noTable=p.invites.filter(function(i){return i.status!=="Declined"&&!i.table}).length;
+      var x=el("div","upcoming-item");x.appendChild(el("b",null,"🎂 "+p.celebrant+"’s party "+whenText(d)));
+      var bits=[];
+      if(!p.invites.length)bits.push("No one invited yet");
+      if(pend)bits.push(pend+(pend>1?" guests haven’t":" guest hasn’t")+" answered");
+      if(noTable)bits.push(noTable+(noTable>1?" guests":" guest")+" without a table");
+      x.appendChild(el("small",null,bits.length?bits.join(" · "):"Everything is ready ✓"));
+      x.style.cursor="pointer";x.onclick=function(){partyFilter=p._id;calSelected=p.date;calCursor=new Date(localDate(p.date).getFullYear(),localDate(p.date).getMonth(),1);renderHost()};
+      box.appendChild(x);
+    });
+  }
+  function renderDashboard(){
+    var today=isoToday(),future=parties.filter(function(p){return !p.isPast});renderHostReminders(future);
+    var total=parties.reduce(function(n,p){return n+p.invites.length},0);
+    var confirmed=parties.reduce(function(n,p){return n+count(p,"Confirmed")},0);
+    $("statParties").textContent=parties.length;$("statUpcoming").textContent=future.length;
+    $("statGuests").textContent=total;$("statConfirmed").textContent=confirmed;
+    $("calMonth").textContent=calCursor.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+    var grid=$("calGrid");grid.innerHTML="";
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(d){grid.appendChild(el("div","cal-dayname",d))});
+    var first=new Date(calCursor.getFullYear(),calCursor.getMonth(),1),start=first.getDay();
+    var days=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,0).getDate();
+    var prevDays=new Date(calCursor.getFullYear(),calCursor.getMonth(),0).getDate();
+    for(var i=0;i<42;i++){
+      var day=i-start+1,actual=day,month=calCursor.getMonth(),year=calCursor.getFullYear(),muted=false;
+      if(day<1){actual=prevDays+day;month--;muted=true}else if(day>days){actual=day-days;month++;muted=true}
+      var d=new Date(year,month,actual),key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      var matches=parties.filter(function(p){return p.date===key});
+      var cls="cal-day"+(muted?" muted":"")+(key===today?" today":"")+(matches.length?" marked":"")+(key===calSelected?" selected":"");
+      var b=el("button",cls,String(actual));b.type="button";b.setAttribute("aria-label",d.toLocaleDateString()+" "+(matches.length?matches.length+" birthday parties":""));
+      if(matches.length)b.appendChild(el("span","dot"));
+      b.onclick=(function(k,dt){return function(){calSelected=k;calCursor=new Date(dt.getFullYear(),dt.getMonth(),1);renderDashboard()}})(key,d);
+      grid.appendChild(b);
+    }
+    var selected=parties.filter(function(p){return p.date===calSelected}),details=$("calDetails");details.innerHTML="";
+    details.appendChild(el("b",null,localDate(calSelected).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})));
+    if(!selected.length)details.appendChild(el("p","hint","No birthday parties scheduled for this date."));
+    selected.forEach(function(p){var e=el("div","cal-event"),name=el("b",null,"🎂 "+p.celebrant+(p.age?" · turning "+p.age:""));e.classList.add("clickable");e.onclick=function(){partyFilter=p._id;renderHost()};e.appendChild(name);e.appendChild(el("small",null,(p.time||"Time not set")+(p.venue?" · "+p.venue:"")));details.appendChild(e)});
+    var upcoming=$("upcomingList");upcoming.innerHTML="";
+    var sorted=future.slice().sort(function(a,b){return a.date.localeCompare(b.date)}).slice(0,5);
+    if(!sorted.length)upcoming.appendChild(el("p","empty","No upcoming parties yet."));
+    sorted.forEach(function(p){var x=el("div","upcoming-item");x.appendChild(el("b",null,"🎂 "+p.celebrant));x.appendChild(el("small",null,fmtDate(p.date,p.time)));if(partyFilter===p._id)x.classList.add("active");x.onclick=function(){partyFilter=p._id;calSelected=p.date;calCursor=new Date(localDate(p.date).getFullYear(),localDate(p.date).getMonth(),1);renderHost()};x.style.cursor="pointer";upcoming.appendChild(x)});
+  }
+  $("calPrev").onclick=function(){calCursor.setMonth(calCursor.getMonth()-1);renderDashboard()};
+  $("calNext").onclick=function(){calCursor.setMonth(calCursor.getMonth()+1);renderDashboard()};
+  $("calToday").onclick=function(){calCursor=new Date();calCursor.setDate(1);calSelected=isoToday();renderDashboard()};
+  $("logoutCancel").onclick=function(){$("logoutModal").hidden=true};
+  $("logoutConfirm").onclick=function(){$("logoutModal").hidden=true;logout()};
+  $("logoutModal").onclick=function(e){if(e.target===$("logoutModal"))$("logoutModal").hidden=true};
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){$("logoutModal").hidden=true;if(editing)closeEdit();if(chat)closeChat()}});
+  $("showAll").onclick=function(){partyFilter=null;renderHost()};
+  $("modalClose").onclick=function(){$("createModal").hidden=true};
+  $("pDate").min=isoToday();$("eDate").min=isoToday();
+  $("createModal").onclick=function(e){if(e.target===$("createModal"))$("createModal").hidden=true};
+
+  // Invite link shown on each party card
+  function shareBlock(p){
+    var box=el("div","invite-share");box.appendChild(el("b",null,"Invite link"));
+    box.appendChild(el("p","hint","Send this link to your guests. They log in, join, then confirm or decline."));
+    var row=el("div","share-row"),inp=el("input");inp.value=p.inviteUrl;inp.readOnly=true;
+    inp.setAttribute("aria-label","Invite link for "+p.celebrant+"’s party");inp.onfocus=function(){inp.select()};
+    var cp=el("button","sm","Copy link");cp.type="button";
+    cp.onclick=function(){
+      var done=function(){toast("Link copied")},manual=function(){inp.select();toast("Press Ctrl+C to copy the link")};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(p.inviteUrl).then(done,manual);else manual();
+    };
+    row.appendChild(inp);row.appendChild(cp);box.appendChild(row);
+    return box;
+  }
+
+  function renderHost(){
+    renderDashboard();
+    var box=$("partyList");box.innerHTML="";
+    if(partyFilter&&!parties.some(function(x){return x._id===partyFilter}))partyFilter=null;
+    var shown=partyFilter?parties.filter(function(x){return x._id===partyFilter}):parties;
+    $("filterBar").hidden=!partyFilter;
+    if(partyFilter)$("filterText").textContent="Showing only "+shown[0].celebrant+"’s party.";
+    $("hHint").textContent=partyFilter?"":parties.length?parties.length+(parties.length>1?" parties":" party")+" so far.":"You haven’t created a party yet.";
+    if(!parties.length){box.appendChild(el("p","empty","No parties yet. Fill in the form to create your first one."));return}
+    var upShown=shown.filter(function(p){return !p.isPast}),pastShown=shown.filter(function(p){return p.isPast}).sort(function(a,b){return byDate(b,a)});
+    if(!upShown.length)box.appendChild(el("p","empty","No upcoming parties. Use the form to create one."));
+    upShown.forEach(function(p,idx){box.appendChild(partyCard(p,idx))});
+    if(pastShown.length){
+      var det=el("details","past-wrap"),sm=el("summary","section-title","Past parties ("+pastShown.length+")"),inner=el("div","stack");
+      det.open=pastOpen||!!partyFilter;sm.onclick=function(){pastOpen=!det.open};
+      pastShown.forEach(function(p,idx){inner.appendChild(partyCard(p,idx))});
+      det.appendChild(sm);det.appendChild(inner);box.appendChild(det);
+    }
+  }
+  function partyCard(p,idx){
+      var past=!!p.isPast;
+      var c=el("article","party"+(past?" past":""));fresh(c,"p"+p._id,idx);var h=el("div","head"),t=el("h3",null,p.celebrant+"’s birthday party");
+      if(p.age){t.appendChild(document.createTextNode(" · "));t.appendChild(el("span","age","turning "+p.age))}
+      var del=el("button","sm","Delete party");del.onclick=function(){
+        if(confirm("Delete this party and its invitations?"))api("DELETE","/api/parties/"+p._id).then(function(){parties=parties.filter(function(x){return x!==p});renderHost();toast("Party deleted")}).catch(fail)};
+      var pacts=el("div","head-actions");
+      if(!past){var ed=el("button","sm","Edit");ed.type="button";ed.setAttribute("aria-label","Edit "+p.celebrant+"’s party");ed.onclick=function(){openEdit(p)};pacts.appendChild(ed)}
+      pacts.appendChild(del);h.appendChild(t);h.appendChild(pacts);c.appendChild(h);
+      var m=el("div","meta");m.appendChild(el("span",null,"📅 "+fmtDate(p.date,p.time)));if(p.venue)m.appendChild(el("span",null,"📍 "+p.venue));c.appendChild(m);
+      if(p.message)c.appendChild(el("p","msg","“"+p.message+"”"));
+      var k=el("div","counts");
+      [["Confirmed"],["Pending"],["Declined"]].forEach(function(s){var x=el("span",s[0],count(p,s[0])+" "+s[0].toLowerCase());k.appendChild(x)});
+      c.appendChild(k);
+      if(past)c.appendChild(el("p","past-note","This party has ended. It can’t be edited and no one can be added or removed."));
+      var pend=count(p,"Pending");
+      if(!past&&pend>0){
+        var rm=el("button","sm","🔔 Remind "+pend+" pending guest"+(pend>1?"s":""));rm.type="button";
+        rm.onclick=function(){rm.disabled=true;api("POST","/api/parties/"+p._id+"/remind").then(function(r){toast("Reminder sent to "+r.sent+" guest"+(r.sent>1?"s":""))}).catch(function(e){rm.disabled=false;if(e.status===401)fail(e);else toast(msg(e))})};
+        var rr=el("div","remind-row");rr.appendChild(rm);c.appendChild(rr);
+      }
+      if(p.inviteUrl&&!past)c.appendChild(shareBlock(p));
+      p.invites.forEach(function(i){
+        var r=el("div","inv s-"+i.status);fresh(r,"i"+i._id,0);var n=el("div"),b=el("b",null,i.name);n.appendChild(b);n.appendChild(el("span","tag "+i.status,i.status));if(i.table)n.appendChild(el("span","tag tbl","🪑 Table "+i.table));
+        var x=el("button","sm","Remove");x.setAttribute("aria-label","Remove "+i.name);
+        x.onclick=function(){api("DELETE","/api/invites/"+i._id).then(function(){p.invites=p.invites.filter(function(y){return y!==i});renderHost()}).catch(fail)};
+        var mb=el("button","sm","💬 Message");mb.type="button";mb.setAttribute("aria-label","Message "+i.name);mb.appendChild(badge(i.unread)||document.createTextNode(""));
+        mb.onclick=function(){openChat(i,"Message "+i.name,p.celebrant+"’s birthday party")};
+        var acts=el("div","inv-actions");acts.appendChild(mb);if(!past)acts.appendChild(x);
+        r.appendChild(n);r.appendChild(acts);r.appendChild(el("small",null,i.email));
+        if(!past&&i.status!=="Declined"){
+          var tf=el("form","table-form"),ti=el("input"),tb=el("button","sm","Set table");
+          ti.maxLength=10;ti.value=i.table||"";ti.placeholder="Table no.";ti.autocomplete="off";ti.setAttribute("aria-label","Table number for "+i.name);tb.type="submit";
+          tf.onsubmit=function(ev){ev.preventDefault();tb.disabled=true;
+            api("PATCH","/api/invites/"+i._id+"/table",{table:ti.value}).then(function(r){i.table=r.table;renderHost();toast(r.table?i.name+" is at table "+r.table:"Table cleared for "+i.name)})
+              .catch(function(e){tb.disabled=false;if(e.status===401)fail(e);else toast(msg(e))})};
+          tf.appendChild(ti);tf.appendChild(tb);r.appendChild(tf);
+        }
+        c.appendChild(r);
+      });
+      if(!p.invites.length)c.appendChild(el("p","hint","No one invited yet."));
+      if(past)return c;
+      // add a person to this party
+      var f=el("form","add"),id="n"+p._id,ie="e"+p._id;
+      var d1=el("div"),l1=el("label",null,"Guest name");l1.htmlFor=id;var n1=el("input");n1.id=id;n1.autocomplete="off";d1.appendChild(l1);d1.appendChild(n1);
+      var d2=el("div"),l2=el("label",null,"Guest email");l2.htmlFor=ie;var n2=el("input");n2.id=ie;n2.type="email";n2.autocomplete="off";d2.appendChild(l2);d2.appendChild(n2);
+      var go=el("button",null,"Send invitation");go.type="submit";
+      var er=el("p","err");er.setAttribute("role","alert");
+      f.onsubmit=function(ev){ev.preventDefault();er.textContent="";
+        api("POST","/api/parties/"+p._id+"/invites",{name:n1.value,email:n2.value})
+          .then(function(i){p.invites.push(i);renderHost();toast("Invitation added for "+i.name)})
+          .catch(function(e){if(e.status===401)fail(e);else er.textContent=msg(e)})};
+      f.appendChild(d1);f.appendChild(d2);f.appendChild(go);c.appendChild(f);c.appendChild(er);
+      return c;
+  }
+
+  (function(){var cols=["#ff2d4a","#e8112d","#ff6b81","#b80f27","#ffd36b","#ffffff","#ff8fa0","#d4142f"],box=$("balloons");
+    for(var i=0;i<16;i++){var b=el("div","balloon"),w=34+Math.random()*36;
+      b.style.cssText="left:"+(Math.random()*96)+"%;--w:"+w.toFixed(0)+"px;--c:"+cols[i%cols.length]+";--d:"+(15+Math.random()*13).toFixed(1)+"s;--delay:-"+(Math.random()*24).toFixed(1)+"s";
+      box.appendChild(b)}})();
+  api("GET","/api/me").then(function(r){
+    me=r.user;setMode(joinCode&&!me?"register":"login");
+    if(joinCode)loadJoinPreview();
+    if(me&&joinCode)claimInvite();else render();
+  }).catch(function(e){setMode("login");fail(e)});
+})();
+</script>
+</body>
+</html>
